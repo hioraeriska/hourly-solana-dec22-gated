@@ -194,7 +194,7 @@ for await (const line of rl) {
     }
   }
   if (buys.length && cash > 0 && equity > 0) {
-    const rooms = buys.map((sym) => Math.max(0, equity * 0.248 - (held.get(sym)?.value ?? 0)));
+    const rooms = buys.map((sym) => Math.max(0, equity * 0.25 - (held.get(sym)?.value ?? 0)));
     const totalRoom = rooms.reduce((a, b) => a + b, 0);
     if (totalRoom > 0) {
       const scale = Math.min(1, cash / totalRoom);
