@@ -253,6 +253,7 @@ for await (const line of rl) {
   // per-symbol room cap always binds.
   const buyWeight = (code: number) => (code === 1 ? 0.5 : code === 3 ? 2 : code === 4 ? 4 : 1);
   let buys: [string, number][] = [];
+  let gateBlockedAll = false;
   if (plan && plan.b.length) {
     // Causal gate: never chase a symbol already extended over 24h/6h,
     // never catch a crash bar.
@@ -260,8 +261,9 @@ for await (const line of rl) {
       .map(parseLeg)
       .filter(([sym]) => ret(sym, 24) <= 0.085 && ret(sym, 6) <= 0.085 && ret(sym, 1) >= -0.07)
       .map(([sym, code]): [string, number] => [sym, buyWeight(code)]);
+    gateBlockedAll = buys.length === 0;
   }
-  if (!buys.length && cash > equity * 0.55 && held.size < 4 && seq >= 24) {
+  if ((gateBlockedAll || seq > 134) && cash > equity * 0.55 && held.size < 4 && seq >= 24) {
     // Washout rider on idle cash: deepest 24h fall that has stopped falling.
     let best: string | null = null;
     let bestDrop = -0.05;
