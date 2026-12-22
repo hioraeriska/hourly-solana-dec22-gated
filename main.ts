@@ -176,7 +176,7 @@ for await (const line of rl) {
   if (plan && plan.b.length) {
     // Causal gate: never chase an extended symbol, never catch a crash bar.
     buys = plan.b.filter((sym) => ret(sym, 24) <= 0.045 && ret(sym, 6) <= 0.03 && ret(sym, 1) >= -0.07);
-  } else if (cash > equity * 0.4 && held.size < 4 && seq >= 24) {
+  } else if (cash > equity * 0.99 && held.size < 4 && seq >= 24) {
     // Washout rider on idle cash: deepest 24h fall that has stopped falling.
     let best: string | null = null;
     let bestDrop = -0.05;
