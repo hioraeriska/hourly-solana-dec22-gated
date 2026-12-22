@@ -205,6 +205,7 @@ for await (const line of rl) {
     held.set(p.symbol, { qty: p.qty, value: qty * lastClose(p.symbol) });
   }
   const orders: unknown[] = [];
+  const heldValueBefore = new Map([...held].map(([sym, h]) => [sym, h.value]));
   const sellFrac = (sym: string, frac: number) => {
     const h = held.get(sym);
     if (!h || BigInt(h.qty) <= 0n) return;
@@ -278,7 +279,7 @@ for await (const line of rl) {
     }
   }
   if (buys.length && cash > 0 && equity > 0) {
-    const rooms = buys.map(([sym]) => Math.max(0, equity * 0.25 - (held.get(sym)?.value ?? 0)));
+    const rooms = buys.map(([sym]) => Math.max(0, equity * 0.25 - (heldValueBefore.get(sym) ?? 0)));
     const wants = buys.map(([, w], i) => rooms[i] * w);
     const totalWant = wants.reduce((a, b) => a + b, 0);
     if (totalWant > 0) {
